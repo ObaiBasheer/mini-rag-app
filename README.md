@@ -5,7 +5,11 @@
 
 #### Install python using MiniConda
 
+```bash
+$ conda create -n mini-rag-app python=3.14
+$ conda activate mini-rag-app
 
+```
 
 
 
@@ -14,7 +18,11 @@
 ### Install the required packages
 
 ```bash
-$ pip install -r requirements.txt
+$ pip install -r requirements.txt 
+```
+
+```zsh
+python -m pip install -r src/requirements.txt
 ```
 
 ### Setup the environment variables

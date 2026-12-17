@@ -1,11 +1,12 @@
 from ...LLMInterface import LLMInterface
-from ...LLMEnums import LLMEnums
+from ...LLMEnums import LLMEnums , OpenAIEnums
 from openai import OpenAI
 import logging
 
 
 
 class OpenAIProvider(LLMInterface):
+    # 
     def __init__(self, api_key: str, api_url: str | None = None , default_input_max_characters: int = 1000, default_output_max_tokens: int = 1000, default_generation_temperature: float = 0.7):
         self.generation_model_id = None
         self.embedding_model_id = None
@@ -30,20 +31,33 @@ class OpenAIProvider(LLMInterface):
         self.logger.info(f"Embedding model set to {model_id} with size {embedding_size}")
         #return f"Embedding model set to {model_id} with size {embedding_size}"
 
-    def generate_text(self, prompt: str,chat_history: list[dict] = [] , max_tokens: int = 100, temperature: float = 0.7):
+    def process_text(self, text: str) -> str:
+        if len(text) > self.default_input_max_characters:
+            self.logger.warning(f"Input text exceeds maximum length of {self.default_input_max_characters} characters. Truncating.")
+            text = text[:self.default_input_max_characters].strip()
+        return text
+
+    
+    def generate_text(self, prompt: str,chat_history: list = [] , max_tokens: int = 100, temperature: float = 0.7) -> str | None:
         if not self.generation_model_id:
             raise ValueError("Generation model is not set.")
 
         max_output_tokens = max_tokens if max_tokens is None else self.default_output_max_tokens
         temperature = temperature if temperature is None else self.default_generation_temperature
         
+        chat_history.append(self.construct_prompt(prompt = prompt, role = OpenAIEnums.USER.value))
         response = self.client.chat.completions.create(
             model=self.generation_model_id,
-            messages=[{"role": "user", "content": prompt}],
+            messages=chat_history,
             max_tokens=max_output_tokens,
             temperature=temperature
         )
-        #return response.choices[0].message['content']
+
+        if not response or not response.choices or len(response.choices) == 0 or not response.choices[0].message:
+            self.logger.error("Error generating text from OpenAI.")
+            return None  # or raise an exception, depending on your design choice
+            #raise ValueError("No response returned from OpenAI.")
+        return response.choices[0].message.content
 
     def embedd_text(self, text: str, document_type: str) -> list[float] | None:
         if not self.client:
@@ -68,6 +82,8 @@ class OpenAIProvider(LLMInterface):
 
         return response.data[0].embedding
 
-    def construct_prompt(self, prompt: str, role: dict):
-        role_str = f"{role.get('name', 'User')}: {role.get('content', '')}"
-        #return f"{role_str}\n{prompt}"
+    def construct_prompt(self, prompt: str, role: str)-> dict:
+        return {
+            "role": role,
+            "content": self.process_text(prompt)
+        }

@@ -11,13 +11,13 @@ class LLMInterface(ABC):
         pass
 
     @abstractmethod
-    def generate_text(self, prompt: str,chat_history: list[dict] = [], max_tokens: int = 100, temperature: float = 0.7) :
+    def generate_text(self, prompt: str,chat_history: list = [], max_tokens: int = 100, temperature: float = 0.7) -> str | None:
         pass
 
     @abstractmethod
-    def embedd_text(self, text: str, document_type: str) -> list[float] | None:
+    def embedd_text(self, text: str, document_type: str ) -> list[float] | None:
         pass
 
     @abstractmethod
-    def construct_prompt(self, prompt: str, role: dict):
+    def construct_prompt(self, prompt: str, role: str) -> dict:
         pass

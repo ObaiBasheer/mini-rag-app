@@ -1,5 +1,9 @@
 # Mini RAG
 
+```
+A modular RAG backend built with Python, FastAPI and MongoDB, featuring custom LLM provider abstractions, direct OpenAI and Cohere SDK integrations, and selective use of LangChain for document ingestion and text splitting.
+```
+
 ## Requirement
 
 
